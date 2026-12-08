@@ -1,4 +1,3 @@
-// wecom_crypto.js — 企业微信消息加解密
 const crypto = require("crypto");
 
 class WXBizMsgCrypt {
@@ -13,14 +12,12 @@ class WXBizMsgCrypt {
     const decipher = crypto.createDecipheriv("aes-256-cbc", this.aesKey, this.iv);
     decipher.setAutoPadding(false);
     const buf = Buffer.concat([decipher.update(encrypted, "base64"), decipher.final()]);
-    // 去 PKCS#7 padding
     const pad = buf[buf.length - 1];
     const content = buf.subarray(0, buf.length - pad);
-    // 16 字节随机串 + 4 字节消息长度(big-endian) + 明文 + corpId
     const msgLen = content.readUInt32BE(16);
     const msg = content.subarray(20, 20 + msgLen).toString("utf8");
     const extractedCorpId = content.subarray(20 + msgLen).toString("utf8");
-    if (extractedCorpId !== this.corpId) throw new Error("CorpID 校验失败");
+    if (extractedCorpId.toLowerCase() !== this.corpId.toLowerCase()) throw new Error("CorpID 校验失败");
     return msg;
   }
 
@@ -31,7 +28,6 @@ class WXBizMsgCrypt {
     const lenBuf = Buffer.alloc(4);
     lenBuf.writeUInt32BE(msgBuf.length, 0);
     const raw = Buffer.concat([random, lenBuf, msgBuf, corpBuf]);
-    // PKCS#7 padding
     const blockSize = 32;
     const padLen = blockSize - (raw.length % blockSize);
     const padBuf = Buffer.alloc(padLen, padLen);
