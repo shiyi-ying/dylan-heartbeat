@@ -56,7 +56,7 @@ async function chatWithModel(userMsg) {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${GATEWAY_API_KEY}` },
     body: JSON.stringify({ model: MODEL_NAME, messages: [{ role: "user", content: userMsg }] }),
   });
-  const data = await res.json();
+  const data = await res.json();if (!data.choices) console.error("模型返回:", JSON.stringify(data));
   return data.choices?.[0]?.message?.content || "（没收到回复）";
 }
 
