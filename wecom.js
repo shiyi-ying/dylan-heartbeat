@@ -19,7 +19,8 @@ if (!TOKEN || !AES_KEY || !CORP_ID || !CORP_SECRET || !AGENT_ID) {
 
 const crypt = new WXBizMsgCrypt(TOKEN, AES_KEY, CORP_ID);
 const app = Fastify({ logger: false });
-
+app.addContentTypeParser("text/xml", { parseAs: "string" }, (req, body, done) => done(null, body));
+app.addContentTypeParser("application/xml", { parseAs: "string" }, (req, body, done) => done(null, body));
 let tokenCache = { token: "", expiresAt: 0 };
 
 async function getAccessToken() {
